@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#6c4cf1">
+  <title>Safe Rides — Playground</title>
+  <link rel="icon" href="../../icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="../../vendor/leaflet/leaflet.js" defer></script>
+  <script src="../../core/places.js" defer></script>
+  <script src="../../core/app.js" defer></script>
+  <script src="theme.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <svg class="mascot" viewBox="0 0 120 72" aria-hidden="true">
+      <g class="van">
+        <path d="M10 20c0-7 5-12 12-12h52c6 0 10 3 13 8l14 20c2 3 3 6 3 9v11c0 4-3 7-7 7H17c-4 0-7-3-7-7z" fill="#ffd23f" stroke="#2b2350" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M66 16h9c3 0 5 1 7 4l9 13H66z" fill="#bfe8ff" stroke="#2b2350" stroke-width="3.5" stroke-linejoin="round"/>
+        <rect x="20" y="16" width="38" height="17" rx="5" fill="#bfe8ff" stroke="#2b2350" stroke-width="3.5"/>
+        <circle cx="76" cy="26" r="2.4" fill="#2b2350"/>
+        <path d="M80 41q4 4 9 0" fill="none" stroke="#2b2350" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="93" cy="39" r="3" fill="#ff8fa3"/>
+        <rect x="10" y="40" width="54" height="6" fill="#6c4cf1"/>
+      </g>
+      <g class="wheel" style="transform-origin: 32px 62px"><circle cx="32" cy="62" r="9" fill="#2b2350"/><circle cx="32" cy="62" r="3.5" fill="#fff"/></g>
+      <g class="wheel" style="transform-origin: 86px 62px"><circle cx="86" cy="62" r="9" fill="#2b2350"/><circle cx="86" cy="62" r="3.5" fill="#fff"/></g>
+    </svg>
+    <div class="title">
+      <h1>Safe Rides</h1>
+      <p>Rides around campus</p>
+    </div>
+    <nav class="role" aria-label="Mode">
+      <a href="#rider" data-role="rider" aria-current="page">Ride</a>
+      <a href="#driver" data-role="driver">Drive</a>
+    </nav>
+  </header>
+
+  <main class="layout">
+    <div class="map-frame">
+      <div id="map" role="region" aria-label="Map of Safe Rides stops on campus"></div>
+    </div>
+
+    <section id="rider-view" class="panel" aria-label="Request a ride">
+      <output id="zone-status" class="zone" data-state="unknown" aria-live="polite">
+        <strong>Looking for you…</strong>
+        <span>Your location stays on this phone.</span>
+      </output>
+
+      <label class="source">Where am I?
+        <select id="loc-source"><option value="gps">Use my GPS</option></select>
+      </label>
+
+      <form id="request-form" novalidate>
+        <fieldset id="pickup-set">
+          <legend><span class="num">1</span> Your pickup spot</legend>
+          <div class="tiles" id="pickup-list"></div>
+        </fieldset>
+
+        <fieldset id="dropoff-set">
+          <legend><span class="num">2</span> Where to?</legend>
+          <div class="stickers" id="dropoff-list"></div>
+        </fieldset>
+
+        <label class="count"><span><span class="num">3</span> How many riders?</span>
+          <select id="rider-count" name="count">
+            <option>1</option><option>2</option><option>3</option><option>4</option>
+          </select>
+        </label>
+
+        <p class="secret">Shh — no names and no phone numbers. Just wait at your stop for the van.</p>
+
+        <button type="submit" id="request-btn" class="big" disabled>Send the van!</button>
+        <p class="fine" id="hours-note"></p>
+      </form>
+
+      <div id="active-ride" class="ride" hidden>
+        <div class="place-card" aria-live="polite">
+          <span>Your spot in line</span>
+          <strong id="queue-place"></strong>
+        </div>
+
+        <div class="road" aria-hidden="true"><span class="road-van">🚐</span></div>
+        <ol class="steps" id="ride-steps">
+          <li data-step="waiting">Asked</li>
+          <li data-step="accepted">Coming</li>
+          <li data-step="arrived">Here!</li>
+          <li data-step="riding">Riding</li>
+          <li data-step="done">There!</li>
+        </ol>
+
+        <p id="ride-summary" class="summary" aria-live="polite"></p>
+        <button type="button" id="cancel-btn" class="soft">Cancel ride</button>
+        <button type="button" id="new-ride-btn" class="big" hidden>Yay, done</button>
+      </div>
+    </section>
+
+    <section id="driver-view" class="panel" aria-labelledby="driver-title" hidden>
+      <div class="driver-head">
+        <h2 id="driver-title">Who needs a ride?</h2>
+        <button type="button" id="clear-btn" class="soft small">Tidy up</button>
+      </div>
+      <ul id="queue" class="queue" aria-live="polite"></ul>
+      <p class="empty">Nobody yet. Snack break!</p>
+      <details id="shift" class="shift">
+        <summary>
+          <span class="shift-title">My rides this shift</span>
+          <span id="shift-summary" class="shift-summary"></span>
+        </summary>
+        <ol id="shift-list" class="shift-list"></ol>
+        <p class="shift-note">Kept only on this device. Ending the shift clears it.</p>
+        <button type="button" id="end-shift-btn" class="soft">End shift</button>
+      </details>
+    </section>
+  </main>
+
+  <dialog id="confirm-cancel">
+    <form method="dialog">
+      <p class="dialog-emoji" aria-hidden="true">🤔</p>
+      <h2>Cancel your ride?</h2>
+      <p>The van won’t come for you.</p>
+      <menu>
+        <button value="keep" class="soft">Keep it</button>
+        <button value="cancel" class="big danger">Cancel ride</button>
+      </menu>
+    </form>
+  </dialog>
+</body>
+</html>

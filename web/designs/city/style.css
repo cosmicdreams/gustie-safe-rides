@@ -1,0 +1,630 @@
+/* City, in Gustavus dress: the ride-hailing layout (full-screen map, one
+   sheet, one decisive button) styled to the College brand guide (Jan 2024)
+   and, where the guide is silent, gustavus.edu.
+   - Colour: PMS 7406 gold, rich black, white; extended and background
+     palettes; tints of these only.
+   - Type: the guide's web faces. Garamond (EB Garamond) for headlines, set in
+     capitals like Trajan for the title; Verdana for text. Fonts load from
+     ../../core/gustavus-fonts.css.
+   - Logo: the official G-icon, unaltered, bounding box kept.
+   - Components, spacing, motion: gustavus.edu's floating rounded header, pill
+     buttons that invert on hover, 30px cards and fields, 30px spacing base,
+     .3s ease-in-out. */
+
+:root {
+  --gold: #ffcf00;        /* PMS 7406, primary */
+  --black: #000005;       /* rich black, primary */
+  --white: #ffffff;       /* primary */
+  --gold-deep: #d4891c;   /* PMS 723, extended */
+  --brown: #4b3900;       /* PMS 7533, extended */
+  --red: #bf311a;         /* PMS 1805, extended */
+  --blue: #005695;        /* PMS 647, extended */
+  --field: #ede7dd;       /* PMS 7527, background */
+  --cream: #ffecbc;       /* PMS 7402, background */
+  --muted: color-mix(in srgb, var(--black) 72%, white);
+  --faint: color-mix(in srgb, var(--black) 62%, white);   /* >= 4.5:1 on white and field */
+  --hair: color-mix(in srgb, var(--black) 14%, white);
+
+  --serif: "EB Garamond", Garamond, "Times New Roman", serif;
+  --sans: Verdana, "DejaVu Sans", sans-serif;
+
+  --s1: 8px;
+  --s2: 15px;
+  --s3: 30px;
+  --card: 30px;
+  --pill: 60px;
+  --ease: .3s ease-in-out;
+  --lift: 0 6px 24px color-mix(in srgb, var(--black) 18%, transparent);
+
+  /* read by core/app.js for the map */
+  --map-line: #4b3900;     /* campus outline in 7533 brown, softer than black */
+  --map-campus: #d4891c;
+  --map-pickup: #000005;   /* stops: gold with a rich-black rim */
+  --map-pickup-fill: #ffcf00;
+  --map-busy: #000005;
+  --map-busy-fill: #bf311a;
+  --map-drop: #000005;
+  --map-drop-ring: #ffcf00;
+  --map-you: #005695;
+
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; block-size: 100%; }
+body {
+  font: 400 .9375rem/1.5 var(--sans);   /* rem, so larger text settings scale it */
+  color: var(--black);
+  background: var(--field);
+  overflow: hidden;
+}
+h1, h2, h3, p { margin: 0; }
+button, select, input { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.visually-hidden {
+  position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+
+/* ---------- Map ---------- */
+.map { position: fixed; inset: 0; z-index: 0; background: var(--field); }
+.leaflet-container { font: inherit; }
+.leaflet-tile-pane { filter: sepia(.28) saturate(.75) brightness(1.03); }
+.leaflet-top.leaflet-right { top: calc(env(safe-area-inset-top) + 86px); }
+.leaflet-control-zoom { border: 0 !important; border-radius: var(--card) !important; overflow: hidden; box-shadow: var(--lift) !important; }
+.leaflet-control-zoom a { color: var(--black) !important; }
+.leaflet-control-zoom a:focus-visible { outline-offset: -4px; }   /* the pill clips an outer ring */
+/* Zoom buttons: 44px touch targets on phones too. */
+.leaflet-control-zoom a { inline-size: 44px !important; block-size: 44px !important; line-height: 44px !important; font-size: 22px !important; }
+.leaflet-tooltip { font: 700 12px/1.3 var(--sans); border-radius: var(--pill); border: 1px solid var(--black); box-shadow: none; padding: 4px 12px; }
+
+.you-dot {
+  inline-size: 18px; block-size: 18px; border-radius: 50%;
+  background: var(--blue); border: 3px solid var(--white); box-shadow: 0 0 0 1px var(--black);
+}
+
+/* The rider's chosen stop: bigger, with a heavier rich-black rim. No pulse. */
+.stop.is-mine { stroke-width: 4; }
+
+/* ---------- Header: a floating rounded bar, as on gustavus.edu ---------- */
+.top {
+  position: fixed; z-index: 2; inset-inline: 0; inset-block-start: 0;
+  display: grid; justify-items: start; gap: var(--s1);
+  padding: calc(env(safe-area-inset-top) + 10px) 10px 0;
+  pointer-events: none;
+}
+.top > * { pointer-events: auto; }
+.bar {
+  justify-self: stretch;
+  display: flex; align-items: center; justify-content: space-between; gap: var(--s2);
+  padding: 12px 10px 12px 18px; border-radius: var(--card);
+  background: var(--black); color: var(--white); box-shadow: var(--lift);
+}
+/* Sub-identity with icon: the official G-icon with clear space, then the program name. */
+.brand { display: flex; align-items: center; gap: 14px; color: var(--white); text-decoration: none; min-inline-size: 0; }
+/* 36px icon: the G is ~27px tall, so the clear zone is >= 13.5px; the bar gives 12px + the art's own margin. */
+.g-icon { inline-size: 36px; block-size: auto; flex: none; }
+.brand-name {
+  font: 500 1.35rem/1 var(--serif); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap;
+}
+.demo-link {
+  justify-self: start; min-block-size: 44px; display: inline-flex; align-items: center; padding: 10px 0; border: 0; border-radius: 0; background: none;
+  font-size: .85rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px;
+}
+.demo-link:hover { color: var(--brown); }
+a.demo-link { color: inherit; }
+html.in-demo .demo-link { display: none; }
+/* The driver's app names itself in the header, so nobody mistakes which app is open. */
+.app-tag {
+  flex: none; padding: 8px 16px; border-radius: var(--pill);
+  background: var(--gold); color: var(--black); font: 700 .85rem/1 var(--sans);
+}
+.brand { cursor: default; }
+
+/* ---------- Sheet ---------- */
+.sheet {
+  position: fixed; z-index: 1; inset-inline: 0; inset-block-end: 0;
+  max-block-size: 62dvh; overflow-y: auto; overscroll-behavior: contain;
+  background: var(--white);
+  border-radius: var(--card) var(--card) 0 0;
+  box-shadow: 0 -6px 30px color-mix(in srgb, var(--black) 16%, transparent);
+  padding: 22px 20px calc(20px + env(safe-area-inset-bottom));
+  display: grid; gap: 16px; align-content: start;
+  grid-template-columns: minmax(0, 1fr);
+  view-transition-name: sheet;
+  /* Items scrolled into view (keyboard focus, the demo) stop above the sticky request bar. */
+  scroll-padding-block-end: 110px;
+}
+@media (min-width: 860px) {
+  .top { padding-inline: 16px; }
+  .bar { justify-self: stretch; padding-inline-start: 16px; }
+  .sheet {
+    inset: calc(env(safe-area-inset-top) + 92px) auto 16px 16px;
+    inline-size: 420px; max-block-size: none; border-radius: var(--card);
+    padding: var(--s3) var(--s3) 20px; box-shadow: var(--lift);
+  }
+  .action { margin-inline: -30px; padding-inline: 30px; }
+}
+
+/* The location notice is the sheet's headline, with a coloured rule. */
+.zone:focus { outline: none; }
+.zone:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; border-radius: 4px; }
+.zone {
+  display: grid; gap: 4px;
+  strong { font: 600 1.85rem/1.1 var(--serif); text-wrap: balance; }
+  span { color: var(--muted); font-size: .88rem; text-wrap: pretty; }
+  &::before {
+    content: ""; inline-size: 44px; block-size: 4px; border-radius: 2px;
+    background: var(--hair); margin-block-end: 6px; transition: background-color var(--ease);
+  }
+  &[data-state="on-campus"]::before { background: var(--gold); }
+  &[data-state="outside"]::before, &[data-state="error"]::before { background: var(--red); }
+}
+
+select {
+  appearance: none; inline-size: 100%; min-block-size: 44px; padding: 0 44px 0 20px;
+  border: 1px solid var(--black); border-radius: var(--pill); background: var(--white)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23000005' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 20px center;
+  color: var(--black); font-size: .88rem; text-overflow: ellipsis;
+  transition: box-shadow var(--ease);
+}
+select:hover:enabled { box-shadow: 0 0 0 1px var(--black); }
+select:disabled { background-color: var(--field); color: var(--muted); border-color: var(--hair); cursor: not-allowed; }
+/* The location menu is prototype chrome: quieter than the stop lists, and last. */
+.source { display: grid; gap: 4px; font-size: .8rem; font-weight: 700; color: var(--muted); }
+.source select { background-color: var(--field); border-color: var(--hair); }
+
+form { display: grid; gap: 18px; }
+fieldset { border: 0; margin: 0; padding: 0; min-inline-size: 0; display: grid; gap: 2px; }
+legend { font: 600 1.4rem/1.2 var(--serif); padding: 0; margin-block-end: 6px; }
+
+/* Pickups: the chosen stop (closest by default) shows; a real disclosure button
+   after the list opens the rest, and choosing a stop closes it again. */
+.all-label {
+  justify-self: start; min-block-size: 44px; padding: 10px 0; border: 0; border-radius: 0;
+  background: none; color: inherit; font: 700 .85rem/1.2 var(--sans);
+  text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
+.all-label:hover { color: var(--brown); background: none; }
+.pickups:not(.open) .choice:not(:has(input:checked)) { display: none; }
+.pickups:not(:has(.choice input:enabled)) :is(.all-label, .choice) { display: none; }
+.pickup-off { margin: 0; color: var(--muted); font-size: .88rem; padding: 10px 0; }
+/* Off campus there's nothing to choose: hide the drop-off list too. */
+#request-form:not(:has(#pickup-list input:enabled)) #dropoff-set { display: none; }
+
+.choices { display: grid; }
+.choice {
+  display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: center; gap: 14px;
+  padding: 11px 12px; margin-inline: -8px; border-radius: var(--card); cursor: pointer;
+  transition: background-color var(--ease);
+  input { position: absolute; opacity: 0; pointer-events: none; }
+  .icon {
+    inline-size: 22px; block-size: 22px; border-radius: 50%; border: 1px solid var(--black); background: var(--white);
+    display: grid; place-items: center; transition: background-color var(--ease);
+  }
+  .icon::after {
+    content: ""; inline-size: 10px; block-size: 10px; border-radius: 50%; background: var(--black);
+    scale: 0; transition: scale var(--ease);
+  }
+  .name { display: block; font-weight: 700; font-size: .9rem; }
+  .detail { display: block; font-size: .85rem; color: var(--muted); }
+  .meta { font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; text-align: end; }
+  &:hover { background: var(--field); }
+  &:has(input:checked) { background: var(--cream); }
+  &:has(input:checked) .icon { background: var(--gold); }
+  &:has(input:checked) .icon::after { scale: 1; }
+  &:has(input:focus-visible) { outline: 3px solid var(--blue); outline-offset: -3px; }
+  &:has(input:disabled) { cursor: default; color: var(--faint); }
+  &:has(input:disabled):hover { background: transparent; }
+  &:has(input:disabled) .icon { border-color: color-mix(in srgb, var(--black) 30%, white); }
+  &:has(input:disabled) :is(.detail, .meta) { color: inherit; }
+  &.nearest .meta { color: var(--brown); font-weight: 700; }
+}
+/* The rider's pickup isn't a drop-off option, so it isn't listed there. */
+#dropoff-list .choice.here { display: none; }
+/* Drop-offs are squares, pickups circles: a quiet cue for which list you're in. */
+#dropoff-list .icon, #dropoff-list .icon::after { border-radius: 4px; }
+
+.action #request-btn { flex: 1; min-inline-size: 0; }
+/* Rider count: a compact pill beside the request button ("2 riders"). */
+.count { flex: none; }
+.count select { inline-size: auto; min-block-size: 56px; padding-inline: 18px 40px; font-size: .95rem; font-weight: 700; }
+.privacy { font-size: .85rem; color: var(--muted); }
+.fine { font-size: .8rem; color: var(--muted); }
+
+/* ---------- Buttons: gustavus.edu pills ---------- */
+button {
+  cursor: pointer; border: 1px solid transparent; border-radius: var(--pill);
+  font: 700 .95rem/1.2 var(--sans); padding: 15px 30px;
+  transition: background-color var(--ease), color var(--ease), border-color var(--ease);
+}
+#request-btn, .primary { inline-size: 100%; padding: 18px 24px; font-size: 1rem; background: var(--gold); color: var(--black); }
+#request-btn:hover:enabled, .primary:hover { background: var(--black); color: var(--gold); border-color: var(--black); }
+#request-btn:disabled { background: var(--field); color: var(--muted); border-color: var(--hair); cursor: not-allowed; }
+.secondary { inline-size: 100%; background: var(--black); color: var(--white); }
+.secondary:hover { background: var(--gold); color: var(--black); }
+.small { inline-size: auto; padding: 9px 18px; font-size: .8rem; }
+/* Quiet actions: outlined, not filled (Cancel ride, Clear finished). */
+.quiet { background: var(--white); color: var(--black); border-color: var(--black); }
+.quiet:hover { background: var(--black); color: var(--white); }
+#cancel-btn { background: var(--white); color: var(--black); border-color: var(--black); }
+#cancel-btn:hover { background: var(--black); color: var(--white); }
+
+.action {
+  position: sticky; inset-block-end: calc(-20px - env(safe-area-inset-bottom));
+  margin-inline: -20px; padding: 12px 20px calc(20px + env(safe-area-inset-bottom));
+  background: var(--white); border-block-start: 1px solid var(--hair);
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+}
+.action #request-btn { min-inline-size: min(100%, 10rem); padding-inline: 16px; }
+/* Large text (or a narrow phone): the stop's distance goes under its name, and
+   the sheet may take more of the screen. */
+@media (max-width: 30em) {
+  .choice .meta { grid-column: 2; text-align: start; }
+}
+/* Large text (narrow in em): the sheet may take more of the screen. */
+@media (max-width: 19em) {
+  /* ...but always below the zoom buttons. */
+  .sheet { max-block-size: min(85dvh, calc(100dvh - 196px)); }
+}
+/* Large text on a short screen: the request bar scrolls with the form instead
+   of taking a third of the sheet. */
+/* Short phones (e.g. 375x667): a little more sheet and tighter gaps, so "Where
+   to?" and the first drop-off show above the request bar. Still below the zoom. */
+@media (max-height: 700px) and (min-height: 38.01em) {
+  html[data-app="rider"] .sheet { max-block-size: 67dvh; gap: 12px; }
+  html[data-app="rider"] form { gap: 12px; }
+}
+@media (max-width: 30em) and (max-height: 38em) {
+  .action { position: static; }
+}
+
+/* ---------- Active ride ---------- */
+.ride { display: grid; gap: 20px; }
+.ride-status { margin: 0; font: 600 1.85rem/1.1 var(--serif); }
+.ride-status:focus { outline: none; }
+.ride-status:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; border-radius: 4px; }
+/* Inside the demo the apps are inert (no keyboard), so script focus draws no ring. */
+.in-demo :is(.ride-status, .zone):focus-visible { outline: none; }
+
+/* One progress indicator: the segments below. */
+.searching { display: none; }
+
+/* Place in line: a gold callout card. */
+.place-card {
+  display: grid; gap: 2px; padding: 22px var(--s3); border-radius: var(--card);
+  background: var(--gold); color: var(--black);
+  span { font-size: .8rem; font-weight: 700; }
+  strong { font: 600 2.1rem/1.05 var(--serif); text-wrap: balance; view-transition-name: queue-place; }
+}
+
+/* Progress: five segments, each at least 3:1 against white. Done is 7533
+   brown; the current step is gold with a brown rim; to-do is a black tint. */
+.steps {
+  list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; gap: 4px;
+  li {
+    font-size: 0; block-size: 8px; border-radius: 4px;
+    background: color-mix(in srgb, var(--black) 46%, white); transition: background-color var(--ease);
+  }
+  li.done { background: var(--brown); }
+  li.current { background: var(--gold); box-shadow: inset 0 0 0 1.5px var(--brown); }
+}
+.summary { font-size: .95rem; text-wrap: pretty; }
+.warning { padding: var(--s2) 20px; border-radius: var(--card); background: color-mix(in srgb, var(--red) 14%, white); font-weight: 700; font-size: .88rem; }
+
+/* During a ride the ride itself is the headline; location chrome steps back. */
+html:not([data-ride="none"]) :is(#rider-view > .zone, #rider-view > .source) { display: none; }
+
+/* ---------- Driver ---------- */
+.driver-head { display: flex; justify-content: space-between; align-items: center; gap: var(--s1); }
+/* The heading and seat count stay in view while the driver scrolls the list. */
+#driver-view { scroll-padding-block-start: 8rem; }   /* focused buttons stop below it */
+#driver-view .driver-head {
+  position: sticky; inset-block-start: 0; z-index: 1; padding-block: 8px; margin-block: -8px;
+  /* Cover the panel's top padding too, so cards never show above the heading. */
+  background: var(--white); box-shadow: 0 -32px 0 var(--white);
+}
+.ride-card h2.route { margin: 0; }
+.driver-head h1 { font: 600 1.85rem/1.1 var(--serif); }
+.queue { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.ride-card {
+  display: grid; gap: 4px; padding: 18px 20px; border-radius: var(--card); background: var(--field);
+  header { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s1); }
+  .who { display: flex; align-items: center; gap: 10px; font: 600 1.35rem/1.15 var(--serif); }
+  /* Place in the driver's line: a small black badge, so "#1" doesn't run into "1 rider". */
+  .order {
+    display: inline-grid; place-items: center; min-inline-size: 28px; block-size: 28px; padding: 0 6px;
+    border-radius: var(--pill); background: var(--black); color: var(--white);
+    font: 700 .78rem/1 var(--sans);
+  }
+  .badge { font-size: .72rem; font-weight: 700; padding: 4px 12px; border-radius: var(--pill); background: var(--white); }
+  .route { font-weight: 700; font-size: .9rem; }
+  .age { font-size: .85rem; color: var(--muted); text-wrap: pretty; }
+  .warning { margin: 4px 0; }
+  /* Next step first and biggest; Decline/No-show beside it; the map link last and quiet. */
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1); margin-block-start: 8px; }
+  .actions button { inline-size: auto; min-block-size: 44px; padding: 10px 20px; font-size: .85rem; }
+  .actions .primary { flex: 1 1 auto; }
+  .actions .ghost { background: var(--white); border-color: var(--black); }
+  .actions .ghost:hover { background: var(--black); color: var(--white); }
+  .actions .link {
+    flex-basis: 100%; min-block-size: 32px; padding: 4px 0; justify-content: start; text-align: start;
+    background: none; border: 0; border-radius: 0; text-decoration: underline; text-underline-offset: 3px;
+  }
+  .actions .link:hover { background: none; color: var(--brown); }
+  &.is-now .actions .link:hover { color: var(--black); text-decoration-thickness: 3px; }
+  &[data-status="waiting"] { background: var(--cream); }
+  &[data-status="waiting"] .badge { background: var(--gold); }
+  &:is([data-status="done"], [data-status="cancelled"]) { background: var(--white); box-shadow: inset 0 0 0 1px var(--hair); }
+}
+.empty { color: var(--muted); padding: 24px 0; text-align: center; }
+.queue:has(li) ~ .empty { display: none; }
+
+/* Driver: this shift. */
+.shift {
+  border-radius: var(--card); background: var(--field); padding: 18px 20px;
+  summary {
+    display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 2px 12px;
+    cursor: pointer; list-style: none;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "Show"; grid-row: 1; grid-column: 2; font-size: .8rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+  &[open] summary::after { content: "Hide"; }
+  .shift-title { font: 600 1.35rem/1.15 var(--serif); }
+  .shift-summary { grid-column: 1 / -1; color: var(--muted); font-size: .85rem; }
+}
+.shift-list { list-style: none; margin: 12px 0 0; padding: 0; }
+.shift-ride {
+  display: grid; grid-template-columns: 5.2rem 1fr; gap: 0 12px; padding: 10px 0;
+  border-block-start: 1px solid var(--hair);
+  time { grid-row: span 2; font-weight: 700; font-size: .82rem; font-variant-numeric: tabular-nums; }
+  .shift-route { font-weight: 700; font-size: .85rem; }
+  .shift-meta { font-size: .85rem; color: var(--muted); }
+  &[data-outcome="no-show"] .shift-meta, &[data-outcome="declined"] .shift-meta { color: var(--red); }
+}
+.shift-note { font-size: .8rem; color: var(--muted); margin: 12px 0; }
+#end-shift-btn { inline-size: 100%; }
+#driver-view #end-shift-btn.armed { background: var(--white); color: var(--red); border-color: var(--red); box-shadow: inset 0 0 0 1px var(--red); }
+
+dialog {
+  border: 0; border-radius: var(--card); padding: var(--s3); max-inline-size: 360px; inline-size: calc(100% - 40px);
+  h2 { font: 600 1.5rem/1.15 var(--serif); margin-block-end: 4px; }
+  p { color: var(--muted); font-size: .9rem; }
+  menu { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s1); padding: 0; margin: 24px 0 0; }
+  menu button { padding: 14px 10px; }
+  @media (max-width: 19em) { menu { grid-template-columns: 1fr; } }   /* large text: stack */
+  &::backdrop { background: color-mix(in srgb, var(--black) 55%, transparent); }
+  &[open] { animation: fade-in var(--ease); }
+}
+
+/* Motion: quiet .3s ease-in-out fades, as on gustavus.edu. */
+::view-transition-old(sheet) { animation: var(--ease) both fade-out; }
+::view-transition-new(sheet) { animation: .3s ease-in-out both fade-in; }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes fade-in { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+.leaflet-control-attribution { font-size: 9px; line-height: 1.3; }
+.leaflet-control-attribution a { color: var(--blue); }
+
+/* ---------- Demo highlight (demo-agent.js) ----------
+   A blue ring moves to whatever the demo is about to press, and pulses once
+   before each tap. */
+.tour-focus {
+  position: fixed; z-index: 4; pointer-events: none; border-radius: var(--card);
+  border: 3px solid var(--blue); box-shadow: 0 0 0 6px color-mix(in srgb, var(--blue) 22%, transparent);
+  transition: left var(--ease), top var(--ease), width var(--ease), height var(--ease);
+}
+.tour-focus.tapping::after {
+  content: ""; position: absolute; left: 50%; top: 50%; inline-size: 44px; block-size: 44px;
+  margin: -22px 0 0 -22px; border-radius: 50%; background: color-mix(in srgb, var(--blue) 45%, transparent);
+  animation: tap .3s ease-in-out both;
+}
+@keyframes tap { from { scale: .2; opacity: 1; } to { scale: 1.6; opacity: 0; } }
+@media (max-width: 380px) {
+  .brand-name { font-size: 1.15rem; letter-spacing: .04em; }
+  .g-icon { inline-size: 34px; }
+}
+
+/* ---------- Driver on an iPad in the car ----------
+   The driver's console is an iPad on a mount: read at arm's length, tapped
+   between stops. Everything is bigger, the ride in hand is a gold card with
+   one black button, and the driver's next stop is marked on the map.
+   Landscape: a wide queue column beside the map. Portrait: map above, queue
+   below in two columns. Phones keep the layout above. */
+/* "Now" sits in the card's header row, ahead of the queue number. */
+.ride-card header { flex-wrap: wrap; }
+.now-tag {
+  font: 700 .8rem/1 var(--sans); padding: 6px 12px; border-radius: var(--pill);
+  background: var(--black); color: var(--gold);
+}
+.ride-card.is-now header { justify-content: flex-start; align-items: center; }
+.ride-card.is-now .who { margin-inline-end: auto; }
+.ride-card.is-now { background: var(--gold); color: var(--black); }
+/* On the gold card the status is plain text, so only buttons look like buttons. */
+.ride-card.is-now .badge { background: none; padding-inline: 0; }
+.ride-card.is-now .age { color: var(--brown); }
+/* On the gold card the main action inverts: black pill, gold label. */
+.ride-card.is-now .actions .primary { background: var(--black); color: var(--gold); }
+.ride-card.is-now .actions .primary:hover { background: var(--white); color: var(--black); }
+.ride-card .timer { font-weight: 700; font-size: .95rem; font-variant-numeric: tabular-nums; }
+/* The timer line keeps one height, so nothing below it moves when the wait ends.
+   Wait over: a solid 1805 red message, and No-show turns red in its usual place. */
+.ride-card .timer { padding: 12px 18px; margin-inline: -18px; border-radius: var(--card); }
+.ride-card .timer { margin-block: 0; }
+.ride-card .timer.warning { background: var(--red); color: var(--white); }   /* same box as the timer: no rewrap */
+/* The two buttons on the ride in hand split the row evenly in every state. */
+.ride-card.is-now .actions button:not(.link) { flex: 1 1 0; }
+.actions .danger { background: var(--red); color: var(--white); }
+.actions .danger:hover { background: var(--black); color: var(--white); }
+/* Seats in the car, beside the heading; gold when full. */
+.driver-head { flex-wrap: wrap; }
+.driver-head h1 { margin-inline-end: auto; }
+.seats {
+  padding: 6px 14px; border-radius: var(--pill); background: var(--field);
+  font: 700 .85rem/1.2 var(--sans); font-variant-numeric: tabular-nums;
+}
+.seats[data-full="true"] { background: var(--gold); }
+.seats[data-over="true"] { background: var(--black); color: var(--gold); }
+/* The pickup filter: a heading for requests at the same stop, and a way out. */
+.queue-note { list-style: none; padding: 6px 4px 0; font: 700 .85rem/1.3 var(--sans); color: var(--muted); }
+.link-button {
+  min-block-size: 44px; padding: 10px 0; border: 0; border-radius: 0; background: none; color: inherit;
+  font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
+.link-button:hover { color: var(--brown); background: none; }
+.ride-card .card-note { font-size: .85rem; font-weight: 700; color: var(--muted); }
+.ride-card.is-now .card-note { color: var(--brown); }
+.ride-card .actions button:disabled { background: var(--field); color: var(--muted); border-color: var(--hair); cursor: not-allowed; }
+/* An armed cancelling button (first tap of two): outlined in red, same size and place. */
+/* Same border width as unarmed, so nothing moves: the second line is an inset ring. */
+.ride-card .actions button.armed { background: var(--white); color: var(--red); border-color: var(--red); box-shadow: inset 0 0 0 1px var(--red); }
+#driver-view .ride-card .actions button.armed { background: var(--white); color: var(--red); border-color: var(--red); }
+/* Every card's two main buttons split the row evenly, so an armed label can't reflow it. */
+.ride-card .actions button:not(.link) { flex: 1 1 0; min-inline-size: 0; }
+/* Later cards in a group at one stop: only what's different (who, where to, buttons). */
+.ride-card.grouped :is(.age, .timer, .actions .link) { display: none; }
+/* ...but a card with its own clock, or a wait that's over, shows its timer line. */
+.ride-card.grouped.own-clock .timer { display: block; }
+/* Grouped and portrait queue headings span the full width. */
+.queue-note { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 16px; }
+/* "Clear finished" only when there's something to clear. */
+#driver-view:not(:has(.ride-card:is([data-status="done"], [data-status="cancelled"]))) #clear-btn { display: none; }
+/* Clear finished sits under the list, so the heading row never reflows. */
+#clear-btn { justify-self: start; }
+.waiting-count { flex-basis: 100%; margin: 0; font-weight: 700; font-size: .9rem; color: var(--muted); }
+.waiting-count[data-any="true"] { color: inherit; }
+/* A shared-clock card in a group says the wait is over in its badge, not a new line. */
+.ride-card .badge.over, #driver-view .ride-card.is-now .badge.over { background: var(--red); color: var(--white); padding-inline: 12px; }
+/* The stop the driver is heading to: inverted dot (set in app.js) and a permanent label. */
+.stop.is-target { stroke-width: 5; }
+.leaflet-tooltip.target-label {
+  display: grid; gap: 2px; padding: 8px 14px; border: 0; border-radius: 16px;
+  background: var(--black); color: var(--white); font: 700 14px/1.2 var(--sans);
+  box-shadow: var(--lift);
+  white-space: normal; inline-size: max-content; max-inline-size: 220px; opacity: 1;
+  > span { display: grid; gap: 2px; }
+  small { color: var(--gold); font-size: 11px; font-weight: 700; }
+  &::before { border-top-color: var(--black); }
+}
+
+@media (min-width: 768px) {
+  html[data-role="driver"] {
+    --panel-w: clamp(460px, 44vw, 560px);
+
+    .leaflet-control-zoom a { inline-size: 48px !important; block-size: 48px !important; line-height: 48px !important; font-size: 24px !important; }
+    #driver-view { gap: 16px; }
+    .driver-head h1 { font-size: 2.3rem; }
+    .seats { font-size: 1rem; padding: 8px 16px; }
+    .queue-note { font-size: 1rem; }
+    .ride-card .card-note { font-size: 1rem; }
+    #clear-btn { min-block-size: 48px; padding-inline: 22px; font-size: .95rem; }
+    .queue { gap: 16px; }
+    .ride-card {
+      gap: 6px; padding: 18px 24px;
+      .who { font-size: 1.75rem; gap: 12px; }
+      .order { min-inline-size: 36px; block-size: 36px; font-size: .95rem; }
+      .badge { font-size: .9rem; padding: 6px 16px; }
+      .route { font-size: 1.15rem; }
+      .age { font-size: 1rem; }
+      .timer { font-size: 1.15rem; }
+      .actions { gap: 12px; margin-block-start: 10px; }
+      .actions button { min-block-size: 60px; padding: 14px 28px; font-size: 1.05rem; }
+      .actions .link { min-block-size: 44px; padding: 4px 0; font-size: 1rem; }
+    }
+    .ride-card.is-now {
+      padding: 22px 26px;
+      .route { font: 600 2rem/1.1 var(--serif); text-wrap: balance; }
+      .actions button:not(.link) { min-block-size: 72px; font-size: 1.15rem; }
+      .now-tag { font-size: .9rem; padding: 8px 14px; }
+    }
+    .leaflet-tooltip.target-label { font-size: 15px; padding: 7px 12px; small { font-size: 12px; } }
+    .empty { font-size: 1.05rem; padding-block: 40px; }
+    .shift {
+      padding: 22px 26px;
+      .shift-title { font-size: 1.6rem; }
+      .shift-summary, summary::after { font-size: 1rem; }
+    }
+    .shift-ride { grid-template-columns: 6.4rem 1fr; padding-block: 14px; time, .shift-route, .shift-meta { font-size: 1rem; } }
+    .shift-note { font-size: .95rem; }
+    #end-shift-btn { min-block-size: 56px; font-size: 1rem; }
+  }
+}
+
+/* iPad landscape (and desktop): a wide queue column on the left. */
+@media (min-width: 768px) and (orientation: landscape) {
+  html[data-role="driver"] #driver-view {
+    inset: calc(env(safe-area-inset-top) + 92px) auto 16px 16px;
+    inline-size: var(--panel-w); max-block-size: none; border-radius: var(--card);
+    padding: var(--s3); box-shadow: var(--lift);
+  }
+}
+
+/* iPad portrait: map on top, the queue in a bottom panel, cards in two columns. */
+@media (min-width: 768px) and (orientation: portrait) {
+  html[data-role="driver"] #driver-view {
+    inset: auto 16px calc(16px + env(safe-area-inset-bottom)) 16px;
+    inline-size: auto; max-block-size: 60dvh; border-radius: var(--card);
+    padding: 22px var(--s3) var(--s3); gap: 14px; box-shadow: var(--lift);
+  }
+  html[data-role="driver"] .queue { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+  html[data-role="driver"] .ride-card.is-now { grid-column: 1 / -1; }
+  /* Two-column cards: tighter, with their buttons aligned at the bottom. */
+  html[data-role="driver"] .ride-card:not(.is-now) {
+    padding: 18px 20px;
+    .actions { margin-block-start: auto; padding-block-start: 10px; }
+    .actions button:not(.link) { padding-inline: 16px; }
+  }
+}
+
+/* Night in the car: when the iPad is in dark mode, the driver's panel goes
+   rich black and the map dims, so the screen doesn't light up the cab. The
+   ride in hand stays gold. Colours are the primary palette and tints of it. */
+@media (prefers-color-scheme: dark) {
+  html[data-role="driver"] {
+    .leaflet-tile-pane { filter: sepia(.28) saturate(.6) brightness(.6) contrast(1.1); }
+    #driver-view {
+      --field: color-mix(in srgb, var(--white) 12%, var(--black));
+      --cream: var(--brown);   /* PMS 7533 */
+      --muted: color-mix(in srgb, var(--white) 76%, var(--black));
+      --hair: color-mix(in srgb, var(--white) 22%, var(--black));
+      background: var(--black); color: var(--white);
+      box-shadow: 0 0 0 1px var(--hair);
+    }
+    #driver-view .order { background: var(--white); color: var(--black); }
+    #driver-view .ride-card[data-status="waiting"] .badge { background: var(--gold); color: var(--black); }
+    #driver-view .ride-card .badge { background: var(--white); color: var(--black); }
+    #driver-view .ride-card:is([data-status="done"], [data-status="cancelled"]) { background: var(--black); }
+    #driver-view :is(.quiet, .actions .ghost:not(.link)) { background: var(--black); color: var(--white); border-color: var(--white); }
+    #driver-view .ride-card:not(.is-now) .actions .link:hover { color: var(--gold); }
+    #driver-view .ride-card.is-now { color: var(--black); }
+    #driver-view .ride-card.is-now .order { background: var(--black); color: var(--white); }
+    #driver-view .ride-card.is-now .badge { background: none; color: var(--black); }
+    #driver-view .ride-card.is-now .badge.over { background: var(--red); color: var(--white); padding-inline: 12px; }
+    #driver-view .ride-card .actions button:disabled { background: color-mix(in srgb, var(--white) 6%, var(--black)); color: color-mix(in srgb, var(--white) 55%, var(--black)); border-color: var(--hair); }
+    #driver-view .ride-card.is-now .actions .ghost:not(.link) { background: var(--white); color: var(--black); border-color: var(--black); }
+    #driver-view .ride-card.is-now .age { color: var(--brown); }
+    #driver-view { color-scheme: dark; }
+    #driver-view .driver-head { background: var(--black); box-shadow: 0 -32px 0 var(--black); }
+    #driver-view :focus-visible, .leaflet-control-zoom a:focus-visible { outline-color: var(--gold); }
+    #driver-view .link-button:hover { color: var(--gold); }
+    #driver-view .ride-card.is-now :focus-visible { outline-color: var(--black); }
+    #driver-view .seats[data-over="true"] { background: var(--black); color: var(--gold); box-shadow: inset 0 0 0 2px var(--gold); }
+    #driver-view .seats:not([data-full="true"]) { background: var(--field); color: var(--white); }
+    #driver-view .seats[data-full="true"]:not([data-over="true"]) { color: var(--black); }
+
+    #driver-view .ride-card:is([data-status="done"], [data-status="cancelled"]) .badge { background: var(--field); color: var(--white); }
+    #driver-view .ride-card.is-now .actions .ghost:not(.link) { background: transparent; border: 1px solid var(--black); box-shadow: inset 0 0 0 1px var(--black); }
+    /* Armed (first tap of two) stays white with red, at night too. */
+    #driver-view .ride-card .actions button.armed:not(.link),
+    #driver-view .ride-card.is-now .actions button.armed:not(.link) { background: var(--white); color: var(--red); border-color: var(--red); box-shadow: inset 0 0 0 1px var(--red); }
+    .leaflet-control-zoom a { background: var(--black) !important; color: var(--white) !important; border-color: color-mix(in srgb, var(--white) 22%, var(--black)) !important; }
+    .leaflet-control-attribution { background: color-mix(in srgb, var(--black) 82%, transparent) !important; color: color-mix(in srgb, var(--white) 70%, var(--black)); a { color: inherit; } }
+    #driver-view .shift-ride[data-outcome] .shift-meta { color: var(--muted); }
+    #driver-view .shift-ride:is([data-outcome="no-show"], [data-outcome="declined"]) .shift-meta { color: color-mix(in srgb, var(--red) 45%, var(--white)); }
+  }
+}

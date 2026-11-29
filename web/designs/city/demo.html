@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000005">
+  <title>Gustie Safe Rides · Demo</title>
+  <link rel="icon" href="../../icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../core/gustavus-fonts.css">
+  <link rel="stylesheet" href="demo.css">
+  <script src="demo.js" defer></script>
+</head>
+<body>
+  <!-- Two separate apps, each at its real size: the rider's phone and the
+       driver's iPad. The stage shows whichever one the current step is on. -->
+  <main class="stage" aria-label="Demo">
+    <p class="stage-note" aria-hidden="true">Setting up this step…</p>
+    <figure class="device phone" data-app="rider" inert aria-hidden="true">
+      <iframe src="rider.html?demo" title="Rider app on a phone" width="390" height="844"></iframe>
+      <figcaption>Rider’s phone</figcaption>
+    </figure>
+    <figure class="device ipad" data-app="driver" inert aria-hidden="true">
+      <iframe src="driver.html?demo" title="Driver app on an iPad" width="1180" height="820"></iframe>
+      <figcaption>Driver’s iPad</figcaption>
+    </figure>
+  </main>
+
+  <section class="caption" aria-labelledby="step-title">
+    <div class="caption-text" aria-live="polite">
+      <p class="meta"><span class="actor" id="actor"></span><span class="count" id="count"></span></p>
+      <h1 id="step-title">Gustie Safe Rides</h1>
+      <p class="body" id="step-body">Loading the two apps…</p>
+    </div>
+    <div class="controls">
+      <button type="button" id="back">Back</button>
+      <button type="button" id="play">Pause</button>
+      <button type="button" id="next" class="next">Next</button>
+      <a id="try" class="next" href="rider.html" hidden>Try the rider app</a>
+    </div>
+    <ol class="steps" id="steps" aria-hidden="true"></ol>
+    <div class="timer" id="timer" aria-hidden="true"><span></span></div>
+  </section>
+</body>
+</html>

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000005">
+  <title>Gustie Safe Rides</title>
+  <link rel="icon" href="../../icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="../../core/gustavus-fonts.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="../../vendor/leaflet/leaflet.js" defer></script>
+  <script src="../../core/places.js" defer></script>
+  <script src="../../core/app.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <!-- Official G-icon, unmodified college artwork (see assets/g-icon.SOURCE.txt). -->
+    <div class="identity">
+      <img class="g-icon" src="../../assets/g-icon.png" width="375" height="375" alt="Gustavus Adolphus College">
+      <div class="mast-text">
+        <h1>Safe Rides</h1>
+        <p class="college">Gustavus Adolphus College</p>
+      </div>
+    </div>
+    <p class="tagline">A safe ride across the Hill, stop to stop.</p>
+    <nav class="role" aria-label="Mode">
+      <a href="#rider" data-role="rider" aria-current="page">Rider</a>
+      <a href="#driver" data-role="driver">Driver</a>
+    </nav>
+  </header>
+
+  <main class="layout">
+    <div class="map-wrap">
+      <div id="map" role="region" aria-label="Map of Safe Rides stops on campus"></div>
+    </div>
+
+    <section id="rider-view" class="panel" aria-labelledby="request-title">
+      <h2 id="request-title" class="visually-hidden">Request a ride</h2>
+      <output id="zone-status" class="zone" data-state="unknown" aria-live="polite">
+        <strong>Finding your location</strong>
+        <span>Your location stays on this phone.</span>
+      </output>
+
+      <label class="source">Location
+        <select id="loc-source"><option value="gps">Use my GPS</option></select>
+      </label>
+
+      <form id="request-form" novalidate>
+        <fieldset id="pickup-set">
+          <legend>Pickup</legend>
+          <p class="hint">Choose where to meet the van. The closest stop is chosen for you.</p>
+          <div class="directory" id="pickup-list"></div>
+        </fieldset>
+
+        <fieldset id="dropoff-set">
+          <legend>Drop-off</legend>
+          <div class="directory" id="dropoff-list"></div>
+        </fieldset>
+
+        <label class="count">Riders
+          <select id="rider-count" name="count">
+            <option>1</option><option>2</option><option>3</option><option>4</option>
+          </select>
+        </label>
+
+        <aside class="privacy">
+          <h3>Anonymous by design</h3>
+          <p>No name, no phone number, no account. Wait at your stop; the van waits up to ten minutes. The ride is erased soon after it ends.</p>
+        </aside>
+
+        <button type="submit" id="request-btn" class="gold" disabled>Request a ride</button>
+        <p class="fine" id="hours-note"></p>
+      </form>
+
+      <div id="active-ride" class="ride" hidden>
+        <div class="place-card" aria-live="polite">
+          <span>Your place in line</span>
+          <strong id="queue-place"></strong>
+        </div>
+        <ol class="steps" id="ride-steps">
+          <li data-step="waiting">Ride requested</li>
+          <li data-step="accepted">Van on its way</li>
+          <li data-step="arrived">Van at your pickup</li>
+          <li data-step="riding">On the way</li>
+          <li data-step="done">Dropped off</li>
+        </ol>
+        <p id="ride-summary" class="summary" aria-live="polite"></p>
+        <button type="button" id="cancel-btn" class="plain">Cancel ride</button>
+        <button type="button" id="new-ride-btn" class="gold" hidden>Done</button>
+      </div>
+    </section>
+
+    <section id="driver-view" class="panel" aria-labelledby="driver-title" hidden>
+      <div class="driver-head">
+        <h2 id="driver-title">Ride requests</h2>
+        <button type="button" id="clear-btn" class="plain small">Clear finished</button>
+      </div>
+      <ul id="queue" class="queue" aria-live="polite"></ul>
+      <p class="empty">No requests waiting.</p>
+      <details id="shift" class="shift">
+        <summary>
+          <span class="shift-title">This shift</span>
+          <span id="shift-summary" class="shift-summary"></span>
+        </summary>
+        <ol id="shift-list" class="shift-list"></ol>
+        <p class="shift-note">Kept only on this device. Ending the shift clears it.</p>
+        <button type="button" id="end-shift-btn" class="plain">End shift</button>
+      </details>
+    </section>
+  </main>
+
+  <dialog id="confirm-cancel">
+    <form method="dialog">
+      <h2>Cancel this ride?</h2>
+      <p>The van will skip your pickup.</p>
+      <menu>
+        <button value="keep" class="plain">Keep ride</button>
+        <button value="cancel" class="gold">Cancel ride</button>
+      </menu>
+    </form>
+  </dialog>
+</body>
+</html>

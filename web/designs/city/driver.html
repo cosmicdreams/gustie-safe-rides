@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en" data-app="driver">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000005">
+  <title>Gustie Safe Rides · Driver</title>
+  <link rel="icon" href="../../icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="../../core/gustavus-fonts.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="../../vendor/leaflet/leaflet.js" defer></script>
+  <script src="../../core/places.js" defer></script>
+  <script src="../../core/app.js" defer></script>
+  <script src="demo-agent.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="bar">
+      <!-- Official G-icon, unmodified college artwork (see ../../assets/g-icon.SOURCE.txt). -->
+      <span class="brand">
+        <img class="g-icon" src="../../assets/g-icon.png" width="375" height="375" alt="Gustavus Adolphus College">
+        <span class="brand-name">Safe Rides</span>
+      </span>
+      <span class="app-tag">Driver</span>
+    </div>
+  </header>
+
+  <main id="driver-view" class="sheet" aria-labelledby="driver-title">
+    <div class="driver-head">
+      <h1 id="driver-title" tabindex="-1">Requests</h1>
+      <span id="seats" class="seats" aria-live="polite"></span>
+      <!-- Always one line tall, so the list below never shifts when it changes. -->
+      <p id="waiting-count" class="waiting-count"></p>
+    </div>
+    <ul id="queue" class="queue"></ul>
+    <button type="button" id="clear-btn" class="quiet small">Clear finished</button>
+    <p class="empty">No requests right now.</p>
+    <details id="shift" class="shift">
+      <summary>
+        <span class="shift-title">This shift</span>
+        <span id="shift-summary" class="shift-summary"></span>
+      </summary>
+      <ol id="shift-list" class="shift-list"></ol>
+      <p class="shift-note">Kept only on this device. Ending the shift clears it.</p>
+      <button type="button" id="end-shift-btn" class="quiet">End shift</button>
+    </details>
+    <p id="driver-announce" class="visually-hidden" role="status"></p>
+  </main>
+
+  <!-- The map comes after the controls in the page, so keyboard users reach the requests first. -->
+  <div id="map" class="map" role="region" aria-label="Map of Safe Rides stops on campus"></div>
+</body>
+</html>

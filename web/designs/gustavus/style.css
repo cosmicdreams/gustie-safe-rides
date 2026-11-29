@@ -1,0 +1,338 @@
+/* Gustavus: follows the College brand guide (gustavus.edu/marketing, Jan 2024)
+   and, where the guide is silent, gustavus.edu itself.
+   - Colour: primary PMS 7406 gold, rich black, white; extended and background
+     palettes; tints of these only. (Guide: "screens, or tints ... permissible".)
+   - Type: the guide's faces for websites and web applications, Garamond in
+     place of Trajan/Galliard and Verdana in place of Gotham. EB Garamond (OFL)
+     is embedded so Garamond looks the same everywhere; Verdana comes from the
+     device, with DejaVu Sans (a close relative, free licence) where it's missing.
+   - Logo: the official G-icon, unaltered, bounding box kept (see ../../assets/).
+   - Fonts are embedded in ../../core/gustavus-fonts.css.
+   - Components, spacing, motion: gustavus.edu's pill buttons that invert on
+     hover, 30px rounded cards and fields, 30px spacing base, .3s ease-in-out. */
+
+/* ---------- Tokens ---------- */
+:root {
+  /* Colour: the brand guide's palette only (screens/tints of these are allowed). */
+  --gold: #ffcf00;        /* PMS 7406, primary */
+  --black: #000005;       /* rich black, primary */
+  --white: #ffffff;       /* primary */
+  --gold-deep: #d4891c;   /* PMS 723, extended */
+  --brown: #4b3900;       /* PMS 7533, extended */
+  --red: #bf311a;         /* PMS 1805, extended */
+  --blue: #005695;        /* PMS 647, extended */
+  --field: #ede7dd;       /* PMS 7527, background */
+  --cream: #ffecbc;       /* PMS 7402, background */
+  /* Tints (screens) of rich black for secondary text and rules. */
+  --muted: color-mix(in srgb, var(--black) 72%, white);
+  --faint: color-mix(in srgb, var(--black) 45%, white);
+  --hair: color-mix(in srgb, var(--black) 16%, white);
+
+  /* Type: the guide's web faces. Garamond replaces Trajan/Galliard, Verdana replaces Gotham. */
+  --serif: "EB Garamond", Garamond, "Times New Roman", serif;
+  --sans: Verdana, "DejaVu Sans", sans-serif;
+
+  /* Spacing and shape follow gustavus.edu: a 30px base, 30px cards, pill buttons. */
+  --s1: 8px;
+  --s2: 15px;
+  --s3: 30px;
+  --s4: 60px;
+  --card: 30px;
+  --pill: 60px;
+  --ease: .3s ease-in-out;   /* the site's transition */
+
+  /* read by core/app.js for the map */
+  --map-line: #000005;
+  --map-campus: #d4891c;
+  --map-pickup: #4b3900;
+  --map-pickup-fill: #ffcf00;
+  --map-busy: #bf311a;
+  --map-busy-fill: #bf311a;
+  --map-drop: #000005;
+  --map-drop-ring: #ffcf00;
+  --map-you: #005695;
+
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  font: 400 15px/1.55 var(--sans);
+  color: var(--black);
+  background: var(--field);
+  min-block-size: 100dvh;
+}
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3, legend { font-family: var(--serif); font-weight: 600; }
+button, select, input { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.visually-hidden {
+  position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+
+/* ---------- Masthead ---------- */
+.masthead {
+  display: grid;
+  padding: calc(env(safe-area-inset-top) + var(--s3)) var(--s3) 0;
+  background: var(--black); color: var(--white);
+  border-block-end: 6px solid var(--gold);
+}
+/* Sub-identity with icon: the official G-icon (unaltered, bounding box kept)
+   with clear space around it, beside the program name. */
+.identity { display: flex; align-items: center; gap: var(--s3); }
+.g-icon { inline-size: 72px; block-size: auto; flex: none; }
+.masthead h1 {
+  font: 500 2.5rem/1 var(--serif); letter-spacing: .06em; text-transform: uppercase;   /* Garamond set like Trajan */
+}
+.college { margin-block-start: var(--s1); color: var(--gold); font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; }
+.tagline { margin-block-start: var(--s2); color: color-mix(in srgb, var(--white) 78%, var(--black)); font-size: .9rem; max-inline-size: 44ch; }
+.role {
+  display: flex; gap: var(--s3); margin-block-start: var(--s2);
+  a {
+    color: color-mix(in srgb, var(--white) 78%, var(--black)); text-decoration: none; font-weight: 700; font-size: .9rem;
+    padding: 12px 0; border-block-end: 4px solid transparent; margin-block-end: -6px;
+    transition: color var(--ease), border-color var(--ease);
+  }
+  a:hover { color: var(--white); }
+  a[aria-current="page"] { color: var(--gold); border-color: var(--gold); }
+}
+
+/* ---------- Layout ---------- */
+.layout { display: grid; }
+.map-wrap { block-size: 30dvh; min-block-size: 210px; }
+#map { block-size: 100%; }
+@media (min-width: 900px) {
+  .masthead { padding-inline: var(--s4); }
+  .layout { grid-template-columns: minmax(0, 1fr) 480px; min-block-size: calc(100dvh - 190px); }
+  .map-wrap { block-size: auto; position: sticky; top: 0; max-block-size: 100dvh; }
+}
+
+.leaflet-tile-pane { filter: sepia(.28) saturate(.75) brightness(1.03); }
+.leaflet-container { font: inherit; background: var(--field); }
+.leaflet-tooltip { font: 700 12px/1.3 var(--sans); border-radius: var(--pill); border: 1px solid var(--black); box-shadow: none; padding: 4px 12px; }
+html[data-ride="waiting"] .stop.is-mine { animation: glow 2s ease-in-out infinite; }
+@keyframes glow { 50% { stroke-width: 7; } }
+.you-dot {
+  inline-size: 16px; block-size: 16px; border-radius: 50%;
+  background: var(--blue); border: 3px solid var(--white); box-shadow: 0 0 0 1px var(--black);
+}
+
+.panel {
+  background: var(--white); padding: var(--s3) var(--s3) calc(var(--s3) + env(safe-area-inset-bottom));
+  display: grid; gap: var(--s3); align-content: start; min-inline-size: 0;
+  border-radius: var(--card) var(--card) 0 0; margin-block-start: calc(-1 * var(--s3)); position: relative; z-index: 1;
+  view-transition-name: panel;
+}
+/* The panel's rounded top overlaps the map; keep the map credits above it. */
+.map-wrap .leaflet-bottom { bottom: var(--s3); }
+@media (min-width: 900px) {
+  .panel { border-radius: 0; margin: 0; }
+  .map-wrap .leaflet-bottom { bottom: 0; }
+}
+
+/* ---------- Cards ---------- */
+/* Location notice: a rounded card in a background colour from the guide. */
+.zone {
+  display: grid; gap: 4px; padding: var(--s2) 20px; border-radius: var(--card);
+  background: var(--field); transition: background-color var(--ease);
+  strong { font: 600 1.55rem/1.15 var(--serif); text-wrap: balance; }
+  span { color: var(--muted); font-size: .88rem; text-wrap: pretty; }
+  &[data-state="on-campus"] { background: var(--cream); }
+  &[data-state="outside"], &[data-state="error"] { background: color-mix(in srgb, var(--red) 14%, white); }
+}
+
+.privacy {
+  padding: 20px; border-radius: var(--card); background: var(--field);
+  h3 { font-size: 1.2rem; margin-block-end: 4px; }
+  p { font-size: .85rem; color: var(--muted); }
+}
+
+/* ---------- Fields ---------- */
+.source, .count { display: grid; gap: var(--s1); font-weight: 700; font-size: .85rem; }
+select {
+  appearance: none; inline-size: 100%; min-block-size: 50px; padding: 0 44px 0 20px;
+  border: 1px solid var(--black); border-radius: var(--pill); background: var(--white)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23000005' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 20px center;
+  color: var(--black); font-size: .9rem; font-weight: 400; text-overflow: ellipsis;
+  transition: border-color var(--ease), box-shadow var(--ease);
+}
+select:hover { box-shadow: 0 0 0 1px var(--black); }
+.count { grid-template-columns: 1fr 7rem; align-items: center; font-size: .95rem; }
+
+form { display: grid; gap: var(--s3); }
+fieldset { border: 0; margin: 0; padding: 0; min-inline-size: 0; }
+legend { font-size: 1.4rem; line-height: 1.2; padding: 0; margin-block-end: var(--s1); }
+.hint { font-size: .85rem; color: var(--muted); margin-block-end: var(--s1); }
+
+/* Stops listed like a campus directory. */
+.directory { display: grid; }
+.choice {
+  display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: var(--s2);
+  padding: 12px var(--s2); margin-inline: calc(-1 * var(--s2)); border-radius: var(--card); cursor: pointer;
+  transition: background-color var(--ease);
+  input { position: absolute; opacity: 0; pointer-events: none; }
+  .icon {
+    inline-size: 22px; block-size: 22px; border-radius: 50%; border: 1px solid var(--black); background: var(--white);
+    display: grid; place-items: center; transition: background-color var(--ease);
+  }
+  .icon::after {
+    content: ""; inline-size: 10px; block-size: 10px; border-radius: 50%; background: var(--black);
+    scale: 0; transition: scale var(--ease);
+  }
+  .name { display: block; font-weight: 700; font-size: .92rem; }
+  .detail { display: block; font-size: .8rem; color: var(--muted); }
+  .meta { font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; text-align: end; }
+  &:hover { background: var(--field); }
+  &:has(input:checked) { background: var(--cream); }
+  &:has(input:checked) .icon { background: var(--gold); }
+  &:has(input:checked) .icon::after { scale: 1; }
+  &:has(input:focus-visible) { outline: 3px solid var(--blue); outline-offset: -3px; }
+  &:has(input:disabled) { cursor: default; color: var(--faint); }
+  &:has(input:disabled):hover { background: transparent; }
+  &:has(input:disabled) .icon { border-color: var(--hair); }
+  &.nearest .meta { color: var(--brown); font-weight: 700; }
+}
+
+.fine { font-size: .75rem; color: var(--muted); }
+
+/* ---------- Buttons: gustavus.edu's pill buttons ---------- */
+button {
+  cursor: pointer; border: 1px solid transparent; border-radius: var(--pill);
+  font: 700 1rem/1.2 var(--sans); padding: 16px 35px;
+  transition: background-color var(--ease), color var(--ease), border-color var(--ease);
+}
+/* Primary: gold, inverts to black on hover. */
+.gold, #request-btn, .actions .primary { background: var(--gold); color: var(--black); }
+.gold:hover, #request-btn:hover:enabled, .actions .primary:hover { background: var(--black); color: var(--gold); border-color: var(--black); }
+#request-btn, .gold { padding: 20px 50px; }
+#request-btn:disabled { background: var(--field); color: var(--faint); cursor: not-allowed; }
+/* Secondary: black, turns gold on hover. */
+.plain { background: var(--black); color: var(--white); }
+.plain:hover { background: var(--gold); color: var(--black); }
+/* Quiet: outlined, for low-stakes actions. */
+.actions button:not(.primary) { background: var(--white); border-color: var(--black); }
+.actions button:not(.primary):hover { background: var(--black); color: var(--white); }
+.small, .actions button { padding: 10px 22px; font-size: .85rem; }
+.actions button { padding-inline: 16px; }
+
+/* ---------- Active ride ---------- */
+.ride { display: grid; gap: var(--s3); }
+
+/* Place in line: a gold callout card, as on gustavus.edu. */
+.place-card {
+  display: grid; gap: 4px; padding: var(--s3); border-radius: var(--card);
+  background: var(--gold); color: var(--black);
+  span { font-size: .85rem; font-weight: 700; }
+  strong { font: 600 2rem/1.1 var(--serif); text-wrap: balance; view-transition-name: queue-place; }
+}
+
+/* Timeline: a gold thread fills as the ride advances. */
+.steps {
+  list-style: none; margin: 0; padding: 0 0 0 var(--s3); display: grid; gap: var(--s2); position: relative;
+  &::before, &::after {
+    content: ""; position: absolute; inset-inline-start: 7px; inset-block-start: 8px; inline-size: 2px;
+    block-size: calc(100% - 16px);
+  }
+  &::before { background: var(--hair); }
+  &::after {
+    background: var(--gold-deep); transform-origin: top; scale: 1 var(--progress, 0);
+    transition: scale .6s ease-in-out;
+  }
+  li { position: relative; color: var(--faint); font-size: .92rem; }
+  li::before {
+    content: ""; position: absolute; inset-inline-start: -29px; inset-block-start: .3em; z-index: 1;
+    inline-size: 14px; block-size: 14px; border-radius: 50%; background: var(--white); border: 2px solid var(--hair);
+    transition: background-color var(--ease), border-color var(--ease);
+  }
+  li.done { color: var(--black); }
+  li.done::before { background: var(--gold-deep); border-color: var(--gold-deep); }
+  li.current { color: var(--black); font-weight: 700; }
+  li.current::before { background: var(--gold); border-color: var(--black); }
+}
+html[data-ride="accepted"] .steps { --progress: .25; }
+html[data-ride="arrived"] .steps { --progress: .5; }
+html[data-ride="riding"] .steps { --progress: .75; }
+html[data-ride="done"] .steps { --progress: 1; }
+.summary { font-size: .95rem; text-wrap: pretty; }
+.warning { padding: var(--s2) 20px; border-radius: var(--card); background: color-mix(in srgb, var(--red) 14%, white); font-weight: 700; font-size: .88rem; }
+#cancel-btn, #new-ride-btn { inline-size: 100%; }
+
+/* ---------- Driver ---------- */
+.driver-head { display: flex; justify-content: space-between; align-items: center; gap: var(--s1); }
+.driver-head h2 { font-size: 1.6rem; line-height: 1.15; }
+.queue { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s2); }
+.ride-card {
+  display: grid; gap: 4px; padding: 20px; border-radius: var(--card); background: var(--field);
+  header { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s1); }
+  .who { font: 600 1.3rem/1.2 var(--serif); }
+  .order { color: var(--muted); margin-inline-end: .35em; }
+  .badge { font-size: .72rem; font-weight: 700; padding: 4px 12px; border-radius: var(--pill); background: var(--white); }
+  .route { font-weight: 700; font-size: .92rem; }
+  .age { font-size: .8rem; color: var(--muted); }
+  .actions { display: flex; gap: var(--s1); flex-wrap: wrap; margin-block-start: var(--s1); }
+  &[data-status="waiting"] { background: var(--cream); }
+  &[data-status="waiting"] .badge { background: var(--gold); }
+  &[data-status="done"], &[data-status="cancelled"] { opacity: .6; }
+}
+.empty { color: var(--muted); padding: var(--s3) 0; text-align: center; }
+.queue:has(li) + .empty { display: none; }
+
+/* Driver: this shift. */
+.shift {
+  border-radius: var(--card); background: var(--field); padding: 20px;
+  summary { display: grid; gap: 2px; cursor: pointer; }
+  .shift-title { font: 600 1.35rem/1.15 var(--serif); }
+  .shift-summary { font-size: .85rem; color: var(--muted); }
+}
+.shift-list { list-style: none; margin: var(--s2) 0 0; padding: 0; }
+.shift-ride {
+  display: grid; grid-template-columns: 5.4rem 1fr; gap: 0 var(--s2); padding: 12px 0;
+  border-block-start: 1px solid var(--hair);
+  time { grid-row: span 2; font-weight: 700; font-size: .85rem; font-variant-numeric: tabular-nums; }
+  .shift-route { font-weight: 700; font-size: .88rem; }
+  .shift-meta { font-size: .8rem; color: var(--muted); }
+  &[data-outcome="no-show"] .shift-meta, &[data-outcome="declined"] .shift-meta { color: var(--red); }
+}
+.shift-note { font-size: .78rem; margin: var(--s2) 0; color: var(--muted); }
+#end-shift-btn { inline-size: 100%; }
+
+dialog {
+  border: 0; border-radius: var(--card); padding: var(--s3);
+  max-inline-size: 380px; inline-size: calc(100% - var(--s4));
+  h2 { font-size: 1.5rem; margin-block-end: 4px; }
+  p { color: var(--muted); font-size: .9rem; }
+  menu { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s1); padding: 0; margin: var(--s3) 0 0; }
+  menu button { padding: 14px 10px; }
+  &::backdrop { background: color-mix(in srgb, var(--black) 55%, transparent); }
+  &[open] { animation: fade-in var(--ease); }
+}
+
+/* Motion: the site's quiet .3s ease-in-out fades; nothing springs or bounces. */
+::view-transition-old(panel) { animation: .2s ease-in-out both fade-out; }
+::view-transition-new(panel) { animation: .3s ease-in-out both fade-in; }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes fade-in { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+.leaflet-control-attribution { font-size: 9px; line-height: 1.3; }
+
+/* During a ride, the callout and timeline take over from the location notice. */
+html:not([data-ride="none"]) :is(#rider-view > .zone, #rider-view > .source) { display: none; }
+
+@media (max-width: 520px) {
+  .masthead { padding: calc(env(safe-area-inset-top) + 20px) 20px 0; }
+  .masthead h1 { font-size: 1.95rem; white-space: nowrap; }
+  .g-icon { inline-size: 60px; }
+  .identity { gap: 20px; }
+  .college { font-size: .62rem; letter-spacing: .12em; }
+  .tagline { font-size: .85rem; margin-block-start: 12px; }
+  .role { margin-block-start: 6px; }
+  .panel { padding-inline: 20px; }
+  #request-btn, .gold { padding-inline: 20px; }
+}

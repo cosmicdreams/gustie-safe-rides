@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1d1d1f">
+  <title>Gustie Safe Rides — three directions</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-block-size: 100dvh; font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: #e6e4df; color: #1d1d1f;
+      padding: calc(env(safe-area-inset-top) + 28px) 20px calc(env(safe-area-inset-bottom) + 28px);
+    }
+    header { max-inline-size: 1240px; margin: 0 auto 28px; }
+    h1 { font-size: clamp(1.5rem, 3vw, 2.1rem); line-height: 1.15; margin: 0 0 8px; letter-spacing: -.01em; }
+    header p { margin: 0; color: #55524c; max-inline-size: 62ch; }
+    .grid {
+      max-inline-size: 1240px; margin: 0 auto; display: grid; gap: 28px;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+    }
+    figure { margin: 0; display: grid; gap: 12px; justify-items: center; }
+    .phone {
+      inline-size: 360px; max-inline-size: 100%; aspect-ratio: 360 / 760; border-radius: 44px;
+      border: 10px solid #1d1d1f; background: #1d1d1f; overflow: hidden;
+      box-shadow: 0 24px 50px -20px rgb(0 0 0 / .45);
+    }
+    .phone iframe { inline-size: 100%; block-size: 100%; border: 0; border-radius: 34px; background: #fff; }
+    figcaption { text-align: center; max-inline-size: 340px; }
+    figcaption a { font-weight: 700; font-size: 1.1rem; color: inherit; }
+    figcaption a.demo { font-size: inherit; }
+    figcaption p { margin: 4px 0 0; color: #55524c; font-size: .92rem; }
+    /* Phones: skip the live previews and just link to each design. */
+    @media (max-width: 760px) {
+      .phone { display: none; }
+      figure { justify-items: stretch; background: #fff; border-radius: 18px; padding: 18px; }
+      figcaption { text-align: start; max-inline-size: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Gustie Safe Rides: three design directions</h1>
+    <p>Same app underneath: campus-only pickups and drop-offs, geofenced to the Gustavus campus, no names, phone numbers or codes, and a live place in line. All three share one ride queue. City, the chosen direction, is now two separate apps: riders on phones, the driver on an iPad. The two earlier directions still put both on one page with a Ride/Drive switch.</p>
+  </header>
+  <main class="grid">
+    <figure>
+      <div class="phone"><iframe data-src="designs/city/rider.html" title="City rider app preview" loading="lazy"></iframe></div>
+      <figcaption>
+        <a data-href="designs/city/index.html">City, Gustavus edition</a>
+        <p>The chosen direction, as two apps: the <a class="demo" data-href="designs/city/rider.html">rider app</a> for phones and the <a class="demo" data-href="designs/city/driver.html">driver app</a> for the van’s iPad.</p>
+        <p><a class="demo" data-href="designs/city/demo.html">Watch the demo</a> of a full ride and a no-show, moving between the two.</p>
+      </figcaption>
+    </figure>
+    <figure>
+      <div class="phone"><iframe data-src="designs/playground/index.html#rider" title="Playground design preview" loading="lazy"></iframe></div>
+      <figcaption>
+        <a data-href="designs/playground/index.html#rider">Playground</a>
+        <p>Kids’-app energy: chunky buttons, a mascot van, sticker-style ride status.</p>
+      </figcaption>
+    </figure>
+    <figure>
+      <div class="phone"><iframe data-src="designs/gustavus/index.html#rider" title="Gustavus design preview" loading="lazy"></iframe></div>
+      <figcaption>
+        <a data-href="designs/gustavus/index.html#rider">Gustavus</a>
+        <p>Built from the College brand guide: gold, black, Trajan-style titles.</p>
+      </figcaption>
+    </figure>
+  </main>
+  <script>
+    // Keep ?app=1 (set by the Android shell) when moving into a design.
+    for (const el of document.querySelectorAll('[data-src], [data-href]')) {
+      const [path, hash = ''] = (el.dataset.src ?? el.dataset.href).split('#');
+      const [file, query = ''] = path.split('?');
+      const params = [query, location.search.slice(1)].filter(Boolean).join('&');
+      const url = `${file}${params ? `?${params}` : ''}${hash ? `#${hash}` : ''}`;
+      if (el.dataset.src) el.src = url; else el.href = url;
+    }
+  </script>
+</body>
+</html>
