@@ -1,0 +1,9 @@
+g-icon.png: the Gustavus G-icon, downloaded unmodified from
+https://gustavus.edu/images/gac-icon.png (Nov 2026).
+
+It is a trademark of Gustavus Adolphus College. The brand guide
+(gustavus.edu/marketing/files/styleguide.pdf) says: use approved artwork only,
+never crop, recolor, stretch or redraw it, and keep its bounding box.
+Sub-identities (like "Safe Rides") should be coordinated with and approved by
+the Office of Marketing and Communication (marketing@gustavus.edu), which can
+also supply vector artwork. Get that approval before this goes beyond a prototype.

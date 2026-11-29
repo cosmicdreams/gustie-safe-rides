@@ -1,0 +1,101 @@
+/* Demo stage: the rider's phone and the driver's iPad, one at a time, above a
+   black caption bar. Gustavus palette and web type (Garamond, Verdana). */
+:root {
+  --gold: #ffcf00;
+  --black: #000005;
+  --white: #ffffff;
+  --field: #ede7dd;
+  --blue: #005695;
+  --serif: "EB Garamond", Garamond, "Times New Roman", serif;
+  --sans: Verdana, "DejaVu Sans", sans-serif;
+  --ease: .3s ease-in-out;
+  --caption-h: 168px;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; block-size: 100%; }
+body { overflow: hidden; background: var(--field); color: var(--black); font: 400 .9375rem/1.5 var(--sans); }
+
+/* ---------- Devices ---------- */
+.stage { position: fixed; inset: 0 0 var(--caption-h) 0; }
+.device {
+  position: absolute; left: 50%; top: 50%; margin: 0;
+  background: var(--black); box-shadow: 0 24px 60px -20px color-mix(in srgb, var(--black) 55%, transparent);
+  transform-origin: center; translate: -50% calc(-50% + 20px);   /* leave room for the label above */
+  opacity: 0; visibility: hidden;
+  transition: opacity var(--ease), visibility 0s linear .3s;
+}
+.device.active { opacity: 1; visibility: visible; transition: opacity var(--ease), visibility 0s; }
+/* Shown only while no device is (Back/Next rebuilds the step). */
+.stage-note { position: absolute; inset: 50% 0 auto; translate: 0 -50%; margin: 0; text-align: center; color: color-mix(in srgb, var(--black) 70%, var(--field)); font: 400 1.1rem/1.4 var(--sans); opacity: 0; transition: opacity var(--ease); }
+.stage:not(:has(.device.active)) .stage-note { opacity: 1; transition-delay: .3s; }
+.device iframe { display: block; border: 0; background: var(--white); }
+.phone { padding: 14px; border-radius: 56px; }
+.phone iframe { border-radius: 42px; }
+.ipad { padding: 22px; border-radius: 40px; }
+.ipad iframe { border-radius: 18px; }
+.device figcaption {
+  position: absolute; left: 50%; bottom: 100%; translate: -50% -14px; white-space: nowrap;
+  font: 700 .95rem/1 var(--sans); padding: 8px 16px; border-radius: 60px;
+  background: var(--black); color: var(--white);
+}
+.ipad figcaption { background: var(--gold); color: var(--black); }
+
+/* ---------- Caption bar ---------- */
+.caption {
+  position: fixed; inset: auto 0 0 0; min-block-size: 168px;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 1fr auto auto;
+  gap: 8px 30px; padding: 18px 40px 16px;
+  background: var(--black); color: var(--white);
+}
+.caption-text { min-inline-size: 0; }
+.meta { margin: 0 0 4px; display: flex; gap: 12px; align-items: center; font-size: .85rem; }
+.actor {
+  display: inline-flex; align-items: center; gap: 6px; font-weight: 700;
+  padding: 3px 12px 3px 9px; border-radius: 60px; background: var(--white); color: var(--black);
+}
+.actor::before { content: ""; inline-size: 8px; block-size: 8px; border-radius: 50%; background: var(--black); }
+.actor[data-role="driver"] { background: var(--gold); }
+.actor[data-role="driver"]::before { border-radius: 2px; }
+.actor:empty { display: none; }
+.count { color: color-mix(in srgb, var(--white) 62%, var(--black)); font-variant-numeric: tabular-nums; }
+h1 { margin: 0; font: 600 1.7rem/1.15 var(--serif); }
+.body { margin: 2px 0 0; color: color-mix(in srgb, var(--white) 82%, var(--black)); max-inline-size: 80ch; text-wrap: pretty; }
+
+.controls { grid-row: 1; grid-column: 2; align-self: center; display: flex; gap: 10px; }
+.controls :is(button, a) {
+  min-block-size: 48px; padding: 12px 26px; border: 0; border-radius: 60px; cursor: pointer;
+  font: 700 .95rem/1.2 var(--sans); text-decoration: none; display: inline-flex; align-items: center;
+  background: color-mix(in srgb, var(--white) 16%, var(--black)); color: var(--white);
+  transition: background-color var(--ease), color var(--ease);
+}
+.controls :is(button, a):hover { background: var(--white); color: var(--black); }
+.controls .next { background: var(--gold); color: var(--black); min-inline-size: 120px; justify-content: center; }
+.controls button:disabled { opacity: .35; cursor: default; }
+.controls [hidden] { display: none; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+
+/* Overall progress: gold dashes. Countdown to the next step: a thin white line. */
+.steps { grid-column: 1 / -1; list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; gap: 4px; }
+.steps li { block-size: 4px; border-radius: 2px; background: color-mix(in srgb, var(--white) 22%, var(--black)); transition: background-color var(--ease); }
+.steps li.on { background: var(--gold); }
+.timer { grid-column: 1 / -1; block-size: 3px; border-radius: 2px; overflow: hidden; background: color-mix(in srgb, var(--white) 14%, var(--black)); }
+.timer span { display: block; block-size: 100%; background: color-mix(in srgb, var(--white) 80%, var(--black)); transform-origin: left; scale: 0 1; }
+.timer[hidden] { visibility: hidden; display: block; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* Phones (the rider app links here): caption stacks, controls wrap below it. */
+@media (max-width: 720px) {
+  .caption { grid-template-columns: 1fr; grid-template-rows: auto; padding: 14px 16px calc(14px + env(safe-area-inset-bottom)); gap: 10px; }
+  /* Large text on a short phone: the caption scrolls instead of pushing its heading off screen. */
+  .caption { max-block-size: 70dvh; overflow-y: auto; }
+  .controls { grid-row: auto; grid-column: 1; flex-wrap: wrap; }
+  .controls :is(button, a) { padding-inline: 18px; }
+  .controls .next { flex: 1; }
+  h1 { font-size: 1.35rem; }
+  .device figcaption { display: none; }
+  .device { translate: -50% -50%; }
+}

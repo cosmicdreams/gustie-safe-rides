@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en" data-app="rider">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000005">
+  <title>Gustie Safe Rides</title>
+  <link rel="icon" href="../../icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="../../core/gustavus-fonts.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="../../vendor/leaflet/leaflet.js" defer></script>
+  <script src="../../core/places.js" defer></script>
+  <script src="../../core/app.js" defer></script>
+  <script src="demo-agent.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="bar">
+      <!-- Official G-icon, unmodified college artwork (see ../../assets/g-icon.SOURCE.txt). -->
+      <span class="brand">
+        <img class="g-icon" src="../../assets/g-icon.png" width="375" height="375" alt="Gustavus Adolphus College">
+        <span class="brand-name">Safe Rides</span>
+      </span>
+    </div>
+  </header>
+
+  <main id="rider-view" class="sheet" aria-labelledby="sheet-title">
+    <h1 id="sheet-title" class="visually-hidden">Request a ride</h1>
+
+    <output id="zone-status" class="zone" data-state="unknown" aria-live="polite" tabindex="-1">
+      <strong>Finding your location</strong>
+      <span>Your location stays on this phone.</span>
+    </output>
+
+    <form id="request-form" novalidate>
+      <fieldset id="pickup-set" class="pickups">
+        <legend>Pickup</legend>
+        <p id="pickup-off" class="pickup-off" hidden>Pickups open when you’re on campus.</p>
+        <div class="choices" id="pickup-list"></div>
+        <button type="button" id="all-pickups" class="all-label" aria-expanded="false" aria-controls="pickup-list">Choose a different stop</button>
+      </fieldset>
+
+      <fieldset id="dropoff-set">
+        <legend>Where to?</legend>
+        <div class="choices" id="dropoff-list"></div>
+      </fieldset>
+
+      <p class="privacy">No name, no number, no account. Wait at your stop; your Safe Ride waits up to 5 minutes.</p>
+
+      <!-- Rider count sits beside the button, so it's always seen before requesting. -->
+      <div class="action">
+        <label class="count"><span class="visually-hidden">How many riders</span>
+          <select id="rider-count" name="count">
+            <option value="1">1 rider</option><option value="2">2 riders</option><option value="3">3 riders</option>
+            <option value="4">4 riders</option><option value="5">5 riders</option><option value="6">6 riders</option>
+          </select>
+        </label>
+        <button type="submit" id="request-btn" disabled>Request the ride</button>
+      </div>
+      <p class="fine" id="hours-note"></p>
+      <!-- Prototype only: choose a pretend location. -->
+      <label class="source"><span>Prototype location</span>
+        <select id="loc-source"><option value="gps">Use my GPS</option></select>
+      </label>
+      <a id="demo-link" class="demo-link" href="demo.html">New here? Watch the demo</a>
+    </form>
+
+    <div id="active-ride" class="ride" hidden>
+      <h2 id="ride-status" class="ride-status" tabindex="-1" aria-live="polite"></h2>
+      <div class="place-card" aria-live="polite">
+        <span>Your place in line</span>
+        <strong id="queue-place"></strong>
+      </div>
+      <ol class="steps" id="ride-steps">
+        <li data-step="waiting">You’re in line</li>
+        <li data-step="accepted">Safe Ride on the way</li>
+        <li data-step="arrived">Safe Ride at pickup</li>
+        <li data-step="riding">On the way</li>
+        <li data-step="done">Dropped off</li>
+      </ol>
+      <p id="ride-summary" class="summary" aria-live="polite"></p>
+      <button type="button" id="cancel-btn" class="secondary">Cancel ride</button>
+      <button type="button" id="new-ride-btn" class="primary" hidden>Done</button>
+    </div>
+  </main>
+  <dialog id="confirm-cancel" aria-labelledby="cancel-title">
+    <form method="dialog">
+      <h2 id="cancel-title">Cancel this ride?</h2>
+      <p>The driver will skip your pickup.</p>
+      <menu>
+        <button value="keep" class="secondary">Keep ride</button>
+        <button value="cancel" class="primary">Cancel ride</button>
+      </menu>
+    </form>
+  </dialog>
+
+  <!-- The map comes after the controls in the page, so keyboard users reach the form first. -->
+  <div id="map" class="map" role="region" aria-label="Map of Safe Rides stops on campus"></div>
+</body>
+</html>

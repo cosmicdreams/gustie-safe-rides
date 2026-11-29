@@ -1,0 +1,12 @@
+{
+  "name": "Gustie Safe Rides (prototype)",
+  "short_name": "Safe Rides",
+  "start_url": "./#rider",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#000005",
+  "theme_color": "#000005",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
